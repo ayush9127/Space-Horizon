@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The LEO Experience | LEO Space Tourism</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #000;
+            --text-color: #e0e0e0;
+            --accent-color: #ff6600;
+            --accent-glow: rgba(255, 102, 0, 0.7);
+            --border-color: rgba(255, 102, 0, 0.3);
+            --card-bg: rgba(10, 12, 35, 0.5);
+            --nav-bg: rgba(26, 30, 80, 0.7);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Deep Space Background --- */
+        #space-background {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(ellipse at 80% 20%, rgba(200, 40, 40, 0.3) 0%, transparent B60%),
+                radial-gradient(ellipse at 20% 90%, rgba(30, 80, 255, 0.2) 0%, transparent 60%);
+            z-index: -1;
+            animation: move-glows 25s linear infinite alternate;
+        }
+        @keyframes move-glows {
+            from { transform: translate(-3%, -3%) scale(1); }
+            to { transform: translate(3%, 3%) scale(1.2); }
+        }
+        .stars {
+            width: 1px; height: 1px;
+            background: transparent;
+            box-shadow: 1533px 1709px #FFF, 545px 1204px #FFF, 1492px 1735px #FFF, 1080px 183px #FFF, 1690px 424px #FFF;
+            position: absolute;
+            top: 0; left: 0;
+            animation: animStar 50s linear infinite;
+        }
+        #stars2 { top: 0; animation: animStar 100s linear infinite; }
+        @keyframes animStar {
+            from { transform: translateY(0px); }
+            to { transform: translateY(2000px); }
+        }
+        
+        /* --- Navigation --- */
+        .site-logo { 
+            position: fixed; top: 20px; left: 20px; 
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700; font-size: 1.2rem; color: #fff; 
+            background: rgba(255, 102, 0, 0.2); 
+            padding: 10px 14px; border-radius: 12px; z-index: 200; 
+            text-decoration: none; transition: all 0.3s ease;
+        }
+        .site-logo:hover {
+            background: var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .navbar { 
+            position: fixed; top: 20px; left: 50%; 
+            transform: translateX(-50%); 
+            background: var(--nav-bg);
+            padding: 12px 25px; border-radius: 50px; 
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.4); 
+            z-index: 100; backdrop-filter: blur(10px); 
+        }
+        .nav-links { list-style: none; display: flex; gap: 30px; margin: 0; padding: 0; }
+        .nav-links a { text-decoration: none; color: var(--text-color); font-weight: 500; font-size: 1rem; padding: 8px 15px; border-radius: 25px; transition: all 0.3s ease; }
+        .nav-links a:hover, .nav-links a.active { 
+            background: linear-gradient(90deg, var(--accent-color), #ff9900); 
+            box-shadow: 0 0 15px var(--accent-glow); 
+            color: #fff; 
+        }
+
+        /* --- Main Content Section --- */
+        .experience-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 120px 20px 60px;
+        }
+
+        .experience-header {
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .experience-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px var(--accent-glow);
+            margin: 0;
+        }
+
+        .experience-header p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 15px auto 0;
+            color: rgba(224, 224, 224, 0.8);
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 960px; /* Adjust max width as needed */
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 30px var(--accent-glow);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #06081a;
+            color: #ccc;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Responsive Design --- */
+        @media screen and (max-width: 768px) {
+            .navbar { display: none; }
+            .experience-header h1 { font-size: 2.5rem; }
+            .experience-header p { font-size: 1rem; }
+            .video-container { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="space-background">
+        <div class="stars" id="stars1"></div>
+        <div class="stars" id="stars2"></div>
+    </div>
+    
+    <a href="new.html" class="site-logo">LEO</a>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="new.html">Home</a></li>
+            <li><a href="mission.html">Missions</a></li>
+            <li><a href="#our-team">Our Team</a></li>
+            <li><a href="#experince" class="active">Experience</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section class="experience-section">
+            <header class="experience-header">
+                <h1>The LEO Experience</h1>
+                <p>Step aboard and witness the breathtaking journey to Low Earth Orbit. This is more than a flight; it's a new perspective.</p>
+            </header>
+
+            <div class="video-container">
+                <video autoplay muted loop controls playsinline>
+                    <!-- IMPORTANT: Replace this with the actual path to your video file -->
+                    <source src="assets/3.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </section>
+    </main>
+
+    <footer>&copy; 2025 LEO Space Tourism. All Rights Reserved.</footer>
+
+</body>
+</html>

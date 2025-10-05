@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEO Space Tourism | Orbital Debris Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #0a0c23;
+            --bg-dark: #1a1e50;
+            --accent: #ff6600;
+            --accent-2: #ff9900;
+            --text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Our Team Section Styles --- */
+        #our-team {
+            background: linear-gradient(180deg, #1a1e50 0%, #0a0c23 100%);
+            padding: 80px 20px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 3rem auto 0;
+        }
+
+        .team-card {
+            background: rgba(26, 30, 80, 0.5);
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(255, 102, 0, 0.2);
+        }
+
+        .team-avatar-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            border: 3px solid var(--accent-2);
+            overflow: hidden;
+        }
+        
+        .team-avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .team-card h3 {
+            font-size: 1.5rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .team-card .role {
+            font-size: 1rem;
+            color: var(--accent-2);
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .team-card .bio {
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.5;
+        }
+        
+        /* General Styles */
+        .site-logo { position: fixed; top: 20px; left: 20px; font-weight: 700; font-size: 1.2rem; color: #fff; background: rgba(255, 102, 0, 0.2); padding: 10px 14px; border-radius: 12px; z-index: 200; text-decoration: none; font-family: 'Orbitron', sans-serif; }
+        .navbar { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(26, 30, 80, 0.7); padding: 12px 25px; border-radius: 50px; box-shadow: 0 0 20px rgba(255, 165, 0, 0.4); z-index: 100; backdrop-filter: blur(10px); }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 1rem; padding: 8px 15px; border-radius: 25px; transition: all 0.3s ease; }
+        .nav-links a:hover { background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 15px rgba(255, 165, 0, 0.6); color: #fff; }
+        .hero { position: relative; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; overflow: hidden; }
+        .hero-video { position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%); object-fit: cover; filter: brightness(0.5); z-index: 1; }
+        .hero-content { position: relative; z-index: 2; max-width: 800px; padding: 20px; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 15px; }
+        .hero p { font-size: clamp(1rem, 2vw, 1.2rem); margin-bottom: 25px; color: #ddd; }
+        .btn { display: inline-block; padding: 12px 20px; margin: 5px; border: none; border-radius: 25px; font-weight: 600; color: #fff; background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px rgba(255, 165, 0, 0.4); cursor: pointer; transition: all 0.3s ease; }
+        .btn:hover { box-shadow: 0 0 18px rgba(255, 165, 0, 0.7); transform: translateY(-2px); }
+        section { padding: 80px 20px; text-align: center; position: relative; overflow: hidden;}
+        section h2 { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin-bottom: 20px; color: var(--accent); }
+        section p { max-width: 700px; margin: 0 auto 30px auto; font-size: 1.1rem; color: #ddd; }
+        #prototype { background: linear-gradient(180deg, #0a0c23 0%, #1a1e50 100%); }
+        #canvasContainer { width: 100%; max-width: 500px; aspect-ratio: 1 / 1; margin: 0 auto; position: relative; }
+        #earthCanvas { display: block; margin: 0 auto; border-radius: 1.5rem; box-shadow: 0 0 30px rgba(0, 255, 204, 0.3), 0 0 10px rgba(255, 165, 0, 0.5); background-color: transparent; width: 100%; height: 100%; }
+        .counter { font-size: 2rem; color: #00ffcc; margin-top: 1.5rem; font-weight: 700; }
+
+        /* --- Mission Highlights (Quick Stats) Section --- */
+        #quick-stats {
+            padding: 100px 20px;
+            background-image: linear-gradient(rgba(10, 12, 35, 0.85), rgba(10, 12, 35, 0.85)), url('https://images.pexels.com/photos/1252890/pexels-photo-1252890.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* Parallax effect */
+        }
+        
+        .section-header { margin-bottom: 60px; }
+        .section-header h2 { font-size: 2.5rem; margin-bottom: 15px; color: #fff; letter-spacing: 1px; }
+        .header-line { width: 80px; height: 3px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); margin: 0 auto 20px; }
+        .section-header p { font-size: 1.1rem; color: rgba(255, 255, 255, 0.8); max-width: 700px; margin: 0 auto; line-height: 1.6; }
+        
+        .quick-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .stat-card {
+            background: rgba(26, 30, 80, 0.5);
+            padding: 40px 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+        
+        .stat-icon {
+            margin-bottom: 25px;
+            color: var(--accent-2);
+            transition: all 0.3s ease;
+            font-size: 2.5rem;
+        }
+        
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1);
+            color: var(--accent);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--accent);
+            line-height: 1.1;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .stat-unit {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-description {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.5;
+        }
+
+        /* Fade-in animations */
+        #quick-stats h2, #quick-stats .section-header p, .stat-card {
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        #quick-stats .section-header p { animation-delay: 0.2s; }
+        .stat-card:nth-child(1) { animation-delay: 0.4s; }
+        .stat-card:nth-child(2) { animation-delay: 0.6s; }
+        .stat-card:nth-child(3) { animation-delay: 0.8s; }
+        .stat-card:nth-child(4) { animation-delay: 1s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer { text-align: center; padding: 20px; background: #06081a; color: #ccc; }
+        
+        @media (max-width: 1200px) {
+            .team-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+        @media (max-width: 768px) { .navbar, .site-logo { position: absolute; } .hero { padding-top: 150px; } .quick-stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <a href="#" class="site-logo">LEO</a>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="mission.html">Missions</a></li>
+            <li><a href="technology.html">Technology</a></li>
+            <li><a href="data.html">Data</a></li>
+            <li><a href="experince.html">Experience</a></li>
+            <li><a href="weather.html">Find Weather</a></li>
+        </ul>
+    </nav>
+    <section class="hero">
+        <video autoplay muted loop playsinline class="hero-video"><source src="assets/1.mp4" type="video/mp4" /></video>
+        <div class="hero-content">
+            <h1>Affordable, Sustainable Space Tourism</h1>
+            <p>Experience Low Earth Orbit safely, sustainably, and affordably.</p>
+            <button class="btn" onclick="window.location.href='#missions'">Explore Missions</button>
+            <button class="btn" onclick="window.location.href='#join'">Join Waitlist</button>
+        </div>
+    </section>
+    <section id="prototype">
+        <h2>Orbital Debris Simulation</h2>
+        <p>Our spacecraft are equipped with advanced sensors and capture technology to prevent space junk buildup in LEO. Watch the simulation below.</p>
+        <div id="canvasContainer"><canvas id="earthCanvas"></canvas></div>
+        <div style="padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 12px; max-width: 320px; margin: 1.5rem auto 0;">
+            <button class="btn" onclick="captureDebris()">Capture Debris</button>
+            <a href="debris.html" class="btn">Analyze Debris</a>
+            <div class="counter">Debris Captured: <span id="debrisCount">0</span></div>
+        </div>
+    </section>
+    <!-- Quick Stats Section -->
+    <section id="quick-stats">
+        <div class="container">
+            <div class="section-header">
+                <h2>Mission Highlights</h2>
+                <div class="header-line"></div>
+                <p>Experience the future of space tourism with our cutting-edge technology and sustainable approach.</p>
+            </div>
+            <div class="quick-stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number">45-90</div>
+                        <div class="stat-unit">min</div>
+                        <div class="stat-description">Extended flight duration</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number">10-20</div>
+                        <div class="stat-unit">passengers</div>
+                        <div class="stat-description">Passengers per trip</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number">$100K</div>
+                        <div class="stat-unit">USD</div>
+                        <div class="stat-description">Target ticket price</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-leaf"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-unit">sustainable</div>
+                        <div class="stat-description">Reusable & Green Fuel</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="our-team">
+        <h2>Our Team</h2>
+        <p>Meet the visionary minds dedicated to making space accessible for everyone.</p>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar-container">
+                    <img src="assets\vivek .jpg" alt="Vivek Kumar" class="team-avatar">
+                </div>
+                <h3>Vivek Kumar</h3>
+                <p class="role">Lead Aerospace Engineer</p>
+                <p class="bio">With a decade of experience in orbital mechanics, Vivek leads our engineering team to ensure every flight is safe and efficient.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar-container">
+                    <img src="assets/ayush.jpg" alt="Ayush Yadav" class="team-avatar">
+                </div>
+                <h3>Ayush Yadav</h3>
+                <p class="role">Chief Technology Officer</p>
+                <p class="bio">Ayush is the architect of our sustainable fuel systems and advanced navigation technology, pushing the boundaries of green space travel.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar-container">
+                    <img src="assets/pranav.jpg" alt="Pranav Gautam" class="team-avatar">
+                </div>
+                <h3>Pranav Gautam</h3>
+                <p class="role">Head of Mission Experience</p>
+                <p class="bio">Pranav curates the entire passenger journey, from pre-flight training to the unforgettable moments in microgravity.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar-container">
+                    <img src="assets/roy.jpg" alt="Arunangshu Roy" class="team-avatar">
+                </div>
+                <h3>Arunangshu Roy</h3>
+                <p class="role">Director of Safety</p>
+                <p class="bio">A veteran of space safety protocols, Arunangshu oversees all risk assessments and ensures our standards exceed industry requirements.</p>
+            </div>
+        </div>
+    </section>
+    <footer>&copy; 2025 LEO Space Tourism. All Rights Reserved.</footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // --- 1. 3D DEBRIS SIMULATION ---
+        const container = document.getElementById("canvasContainer");
+        const canvas = document.getElementById("earthCanvas");
+        let WIDTH = container ? container.offsetWidth : 500;
+        let HEIGHT = container ? container.offsetHeight : 500;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        if(container){
+            renderer.setSize(WIDTH, HEIGHT);
+            renderer.setPixelRatio(window.devicePixelRatio);
+        }
+        renderer.setClearColor(0x0a0c23, 0);
+        let earth, debrisObjects = [], debrisGroup = new THREE.Group(), debrisCaptured = 0;
+        
+        function generateEarthTexture() {
+            const size = 512;
+            const canvas2D = document.createElement('canvas');
+            canvas2D.width = size; canvas2D.height = size;
+            const context = canvas2D.getContext('2d');
+            const OCEAN_COLOR = '#1d3f74'; 
+            const LAND_COLORS = ['#3a7a3a', '#558b2f', '#467b45']; 
+            context.fillStyle = OCEAN_COLOR;
+            context.fillRect(0, 0, size, size);
+            for (let i = 0; i < 25; i++) {
+                context.beginPath();
+                const x = Math.random() * size, y = Math.random() * size;
+                const radius = size * (0.1 + Math.random() * 0.15);
+                const color = LAND_COLORS[Math.floor(Math.random() * LAND_COLORS.length)];
+                const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+                gradient.addColorStop(0, color); 
+                gradient.addColorStop(1, OCEAN_COLOR); 
+                context.fillStyle = gradient;
+                context.arc(x, y, radius, 0, Math.PI * 2);
+                context.fill();
+            }
+            const texture = new THREE.CanvasTexture(canvas2D);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        function initScene() {
+            if(!container) return; // Don't run if the canvas isn't on the page
+            const earthGeometry = new THREE.SphereGeometry(1, 64, 64);
+            const earthMaterial = new THREE.MeshPhongMaterial({ map: generateEarthTexture(), specular: 0x4444ff, shininess: 15 });
+            earth = new THREE.Mesh(earthGeometry, earthMaterial);
+            scene.add(earth);
+            scene.add(new THREE.AmbientLight(0x404040, 1.5));
+            const sunLight = new THREE.DirectionalLight(0xffffff, 2.5);
+            sunLight.position.set(5, 0, 5); 
+            scene.add(sunLight);
+            camera.position.set(0, 0, 3.5);
+            scene.add(debrisGroup);
+
+            for(let i = 0; i < 150; i++) {
+                const debrisGeo = new THREE.SphereGeometry(0.015, 8, 8); 
+                const debrisMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.1 });
+                const debris = new THREE.Mesh(debrisGeo, debrisMat);
+                const radius = 1.3 + Math.random() * 0.8; 
+                const angle = Math.random() * Math.PI * 2;
+                const inclination = (Math.random() - 0.5) * Math.PI * 0.4; 
+                const orbitSpeed = 0.01 + Math.random() * 0.02;
+                debris.userData = { radius, angle, orbitSpeed, inclination };
+                const y = radius * Math.sin(inclination);
+                const projectedRadius = radius * Math.cos(inclination);
+                debris.position.set(projectedRadius * Math.cos(angle), y, projectedRadius * Math.sin(angle));
+                debrisGroup.add(debris);
+                debrisObjects.push(debris);
+            }
+        }
+        
+        function animate(){
+            if(!container) return;
+            requestAnimationFrame(animate);
+            earth.rotation.y += 0.002; 
+            debrisObjects.forEach(d => {
+                d.userData.angle += d.userData.orbitSpeed;
+                const { radius, inclination } = d.userData;
+                const projectedRadius = radius * Math.cos(inclination);
+                d.position.x = projectedRadius * Math.cos(d.userData.angle);
+                d.position.z = projectedRadius * Math.sin(d.userData.angle);
+                d.position.y = radius * Math.sin(inclination);
+            });
+            debrisGroup.rotation.y += 0.00005;
+            renderer.render(scene, camera);
+        }
+
+        window.captureDebris = function(){
+            if (debrisObjects.length > 0) {
+                const d = debrisObjects.pop(); 
+                debrisGroup.remove(d); 
+                debrisCaptured++;
+                document.getElementById("debrisCount").textContent = debrisCaptured;
+            } else {
+                document.getElementById("debrisCount").textContent = "CLEAN!";
+            }
+        }
+        
+        // --- 2. INITIALIZATION & RESIZE ---
+        document.addEventListener('DOMContentLoaded', function() {
+            initScene();
+            animate();
+        });
+
+        window.addEventListener('resize', function() {
+            // Debris simulation resize
+            if (container && camera && renderer) {
+                const w = container.offsetWidth;
+                const h = container.offsetHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        });
+    </script>
+</body>
+</html>
+

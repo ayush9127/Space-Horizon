@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEO Space Tourism | Advanced Weather Comparison</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #000;
+            --text-color: #e0e0e0;
+            --accent-color: #ff6600;
+            --accent-glow: rgba(255, 102, 0, 0.7);
+            --border-color: rgba(255, 102, 0, 0.3);
+            --card-bg: rgba(10, 12, 35, 0.7);
+            --nav-bg: rgba(26, 30, 80, 0.7);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-color);
+            margin: 0;
+            padding: 120px 20px 60px;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        #space-background { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(ellipse at 80% 20%, rgba(200, 40, 40, 0.3) 0%, transparent 60%), radial-gradient(ellipse at 20% 90%, rgba(30, 80, 255, 0.2) 0%, transparent 60%);
+            z-index: -1; animation: move-glows 25s linear infinite alternate;
+        }
+        @keyframes move-glows { from { transform: translate(-3%, -3%) scale(1); } to { transform: translate(3%, 3%) scale(1.2); } }
+        .stars {
+            width: 1px; height: 1px; background: transparent;
+            box-shadow: 1533px 1709px #FFF, 545px 1204px #FFF, 1492px 1735px #FFF, 1080px 183px #FFF, 1690px 424px #FFF;
+            position: absolute; top: 0; left: 0; animation: animStar 50s linear infinite;
+        }
+        #stars2 { top: 0; animation: animStar 100s linear infinite; }
+        @keyframes animStar { from { transform: translateY(0px); } to { transform: translateY(2000px); } }
+        
+        .navbar { 
+            position: fixed; top: 20px; left: 50%; 
+            transform: translateX(-50%); background: var(--nav-bg);
+            padding: 12px 25px; border-radius: 50px; 
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.4); 
+            z-index: 100; backdrop-filter: blur(10px); 
+        }
+        .nav-links { list-style: none; display: flex; gap: 30px; margin: 0; padding: 0; }
+        .nav-links a { text-decoration: none; color: var(--text-color); font-weight: 500; font-size: 1rem; padding: 8px 15px; border-radius: 25px; transition: all 0.3s ease; }
+        .nav-links a:hover, .nav-links a.active { 
+            background: linear-gradient(90deg, var(--accent-color), #ff9900); 
+            box-shadow: 0 0 15px var(--accent-glow); color: #fff; 
+        }
+
+        .page-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .main-weather-card {
+            background: var(--card-bg);
+            padding: 40px; border-radius: 16px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px); text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 30px var(--accent-glow);
+            margin-bottom: 40px;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .source-card {
+            background: rgba(10, 12, 35, 0.5);
+            padding: 25px; border-radius: 16px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(5px); text-align: center;
+        }
+
+        .search-container { display: flex; gap: 10px; margin-bottom: 30px; }
+        #city-input { flex-grow: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 50px; padding: 12px 20px; font-size: 1rem; color: var(--text-color); outline: none; transition: border-color 0.3s ease; }
+        #city-input:focus { border-color: var(--accent-color); }
+        #search-btn { background: var(--accent-color); border: none; color: white; width: 50px; height: 50px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; transition: background 0.3s ease; }
+        #search-btn:hover { background: #ff8c00; }
+
+        .weather-header { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: var(--accent-color); margin-bottom: 15px; min-height: 32px; text-transform: capitalize; }
+        .source-card .weather-header { font-size: 1.1rem; }
+        #weather-icon { font-size: 6rem; margin-bottom: 20px; }
+        .source-card #weather-icon { font-size: 3rem; }
+        #temperature { font-family: 'Orbitron', sans-serif; font-size: 4rem; font-weight: 700; margin: 0; line-height: 1; }
+        .source-card #temperature { font-size: 2.2rem; }
+        #description { font-size: 1.2rem; text-transform: capitalize; margin: 10px 0 30px 0; }
+        .source-card #description { font-size: 0.9rem; margin-bottom: 20px; }
+
+        .weather-details { display: flex; justify-content: space-around; text-align: center; }
+        .detail-item p { margin: 0; font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+        .detail-item span { font-size: 1.1rem; font-weight: bold; display: block; }
+        .source-card .detail-item span { font-size: 0.9rem; }
+
+        .loader { font-size: 1.2rem; color: var(--accent-color); }
+        
+        @media (max-width: 900px) {
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="space-background">
+        <div class="stars" id="stars1"></div>
+        <div class="stars" id="stars2"></div>
+    </div>
+    
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="new.html">Home</a></li>
+            <li><a href="data.html">NASA Data</a></li>
+            <li><a href="mission.html">Missions</a></li>
+            <li><a href="weather.html" class="active">Weather</a></li>
+        </ul>
+    </nav>
+
+    <main class="page-container">
+        <div id="weather-widget">
+            <div class="search-container">
+                <input type="text" id="city-input" placeholder="Enter city name...">
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            
+            <!-- Main Averaged Card -->
+            <div id="main-card" class="main-weather-card">
+                 <h2 class="weather-header" id="location-name">Fetching Location...</h2>
+                 <div id="main-weather-info"><p class="loader">Loading weather data...</p></div>
+            </div>
+
+            <!-- Comparison Cards -->
+            <div class="comparison-grid">
+                <div id="source-1" class="source-card">
+                    <h3 class="weather-header">WeatherAPI.com</h3>
+                    <div id="source-1-info"><p class="loader">Waiting...</p></div>
+                </div>
+                <div id="source-2" class="source-card">
+                     <h3 class="weather-header">OpenWeatherMap</h3>
+                    <div id="source-2-info"><p class="loader">Waiting...</p></div>
+                </div>
+                <div id="source-3" class="source-card">
+                     <h3 class="weather-header">WorldWeatherOnline</h3>
+                    <div id="source-3-info"><p class="loader">Waiting...</p></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const API_KEYS = {
+                WEATHER_API: '73f630fe5f184f65b2d73145250510',
+                OPEN_WEATHER: 'b6907d289e10d714a6e88b30761fae22',
+                WORLD_WEATHER: 'b7bce98522f24016a4474255250510'
+            };
+
+            const locationName = document.getElementById('location-name');
+            const cityInput = document.getElementById('city-input');
+            const searchBtn = document.getElementById('search-btn');
+
+            function getLocation() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => fetchAllWeather(`${pos.coords.latitude},${pos.coords.longitude}`),
+                        showError
+                    );
+                } else {
+                    locationName.textContent = "Geolocation is not supported.";
+                }
+            }
+
+            async function fetchAllWeather(query) {
+                locationName.textContent = `Searching...`;
+                ['main-weather-info', 'source-1-info', 'source-2-info', 'source-3-info'].forEach(id => {
+                    document.getElementById(id).innerHTML = `<p class="loader">Fetching...</p>`;
+                });
+
+                const weatherApiUrl = `https://api.weatherapi.com/v1/current.json?key=${API_KEYS.WEATHER_API}&q=${query}`;
+                const openWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${query}&appid=${API_KEYS.OPEN_WEATHER}&units=metric`;
+                const worldWeatherUrl = `https://api.worldweatheronline.com/premium/v1/weather.ashx?key=${API_KEYS.WORLD_WEATHER}&q=${query}&format=json`;
+
+                const [res1, res2, res3] = await Promise.all([
+                    fetch(weatherApiUrl).then(res => res.json()),
+                    fetch(openWeatherUrl).then(res => res.json()),
+                    fetch(worldWeatherUrl).then(res => res.json())
+                ]);
+
+                processWeatherData(res1, res2, res3);
+            }
+            
+            function processWeatherData(data1, data2, data3) {
+                const results = [];
+                let primaryLocation = null;
+
+                // Process data from WeatherAPI.com
+                if (data1 && !data1.error) {
+                    primaryLocation = data1.location;
+                    results.push({ temp: data1.current.temp_c, feels_like: data1.current.feelslike_c, humidity: data1.current.humidity, wind: data1.current.wind_kph / 3.6, description: data1.current.condition.text, iconText: data1.current.condition.text.toLowerCase() });
+                    displaySourceWeather('source-1-info', data1.current, 'weatherapi');
+                } else { document.getElementById('source-1-info').innerHTML = `<p>Error: ${data1.error?.message || 'Failed'}</p>`; }
+
+                // Process data from OpenWeatherMap
+                if (data2 && data2.cod === 200) {
+                    primaryLocation = primaryLocation || { name: data2.name, country: data2.sys.country };
+                    results.push({ temp: data2.main.temp, feels_like: data2.main.feels_like, humidity: data2.main.humidity, wind: data2.wind.speed, description: data2.weather[0].description, iconText: data2.weather[0].main.toLowerCase() });
+                    displaySourceWeather('source-2-info', data2, 'openweathermap');
+                } else { document.getElementById('source-2-info').innerHTML = `<p>Error: ${data2.message || 'Failed'}</p>`; }
+
+                // Process data from WorldWeatherOnline
+                if (data3 && data3.data && !data3.data.error) {
+                    const current = data3.data.current_condition[0];
+                    primaryLocation = primaryLocation || { name: data3.data.request[0].query.split(',')[0], country: data3.data.request[0].query.split(',').pop() };
+                    results.push({ temp: parseFloat(current.temp_C), feels_like: parseFloat(current.FeelsLikeC), humidity: parseFloat(current.humidity), wind: parseFloat(current.windspeedKmph) / 3.6, description: current.weatherDesc[0].value, iconText: current.weatherDesc[0].value.toLowerCase() });
+                    displaySourceWeather('source-3-info', current, 'worldweatheronline');
+                } else { document.getElementById('source-3-info').innerHTML = `<p>Error: ${data3.data?.error?.[0]?.msg || 'Failed'}</p>`; }
+
+
+                if (results.length > 0) {
+                    displayAveragedWeather(primaryLocation, results);
+                } else {
+                    locationName.textContent = "Could not fetch data";
+                    document.getElementById('main-weather-info').innerHTML = `<p>All sources failed. Please check city name and API keys.</p>`;
+                }
+            }
+
+            function displayAveragedWeather(location, results) {
+                locationName.textContent = `${location.name}, ${location.country}`;
+                
+                const avg = results.reduce((acc, curr, _, arr) => {
+                    acc.temp += curr.temp / arr.length;
+                    acc.feels_like += curr.feels_like / arr.length;
+                    acc.humidity += curr.humidity / arr.length;
+                    acc.wind += curr.wind / arr.length;
+                    return acc;
+                }, { temp: 0, feels_like: 0, humidity: 0, wind: 0 });
+
+                avg.description = results[0].description;
+                avg.iconText = results[0].iconText;
+
+                const iconClass = getIconClass(avg.iconText);
+                document.getElementById('main-weather-info').innerHTML = generateWeatherHTML(avg, iconClass);
+            }
+
+            function displaySourceWeather(elementId, current, source) {
+                let data = {};
+                let iconText = '';
+                if (source === 'weatherapi') {
+                    data = { temp: current.temp_c, feels_like: current.feelslike_c, humidity: current.humidity, wind: current.wind_kph / 3.6, description: current.condition.text };
+                    iconText = current.condition.text.toLowerCase();
+                } else if (source === 'openweathermap') {
+                    data = { temp: current.main.temp, feels_like: current.main.feels_like, humidity: current.main.humidity, wind: current.wind.speed, description: current.weather[0].description };
+                    iconText = current.weather[0].main.toLowerCase();
+                } else if (source === 'worldweatheronline') {
+                    data = { temp: current.temp_C, feels_like: current.FeelsLikeC, humidity: current.humidity, wind: parseFloat(current.windspeedKmph) / 3.6, description: current.weatherDesc[0].value };
+                    iconText = current.weatherDesc[0].value.toLowerCase();
+                }
+                const iconClass = getIconClass(iconText);
+                document.getElementById(elementId).innerHTML = generateWeatherHTML(data, iconClass);
+            }
+
+            function getIconClass(conditionText) {
+                if (conditionText.includes("clear") || conditionText.includes("sunny")) return "fas fa-sun";
+                if (conditionText.includes("cloud") || conditionText.includes("overcast")) return "fas fa-cloud";
+                if (conditionText.includes("rain")) return "fas fa-cloud-showers-heavy";
+                if (conditionText.includes("drizzle")) return "fas fa-cloud-rain";
+                if (conditionText.includes("thunder")) return "fas fa-bolt";
+                if (conditionText.includes("snow") || conditionText.includes("sleet") || conditionText.includes("ice")) return "fas fa-snowflake";
+                if (conditionText.includes("mist") || conditionText.includes("fog") || conditionText.includes("haze")) return "fas fa-smog";
+                return "fas fa-question";
+            }
+            
+            function generateWeatherHTML(data, iconClass) {
+                return `
+                    <i id="weather-icon" class="${iconClass}"></i>
+                    <p id="temperature">${Math.round(data.temp)}&deg;C</p>
+                    <p id="description">${data.description}</p>
+                    <div class="weather-details">
+                        <div class="detail-item"><p>Feels Like</p><span>${Math.round(data.feels_like)}&deg;C</span></div>
+                        <div class="detail-item"><p>Humidity</p><span>${Math.round(data.humidity)}%</span></div>
+                        <div class="detail-item"><p>Wind</p><span>${data.wind.toFixed(1)} m/s</span></div>
+                    </div>
+                `;
+            }
+
+            function showError(error) {
+                locationName.textContent = "Unable to retrieve your location";
+                document.getElementById('main-weather-info').innerHTML = '<p>Please search for a city above.</p>';
+            }
+
+            searchBtn.addEventListener('click', () => { if (cityInput.value) fetchAllWeather(cityInput.value); });
+            cityInput.addEventListener('keyup', (e) => { if (e.key === 'Enter' && cityInput.value) fetchAllWeather(cityInput.value); });
+
+            getLocation();
+        });
+    </script>
+</body>
+</html>
+

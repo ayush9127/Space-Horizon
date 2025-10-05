@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEO Space Tourism | Debris Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-deep: #0a0c23;
+            --bg-dark: #1a1e50;
+            --accent: #ff6600;
+            --accent-2: #ff9900;
+            --text: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .site-logo {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fff;
+            background: rgba(255, 102, 0, 0.2);
+            padding: 10px 14px;
+            border-radius: 12px;
+            z-index: 200;
+            text-decoration: none;
+        }
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(26, 30, 80, 0.7);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.4);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 8px 15px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            box-shadow: 0 0 15px rgba(255, 165, 0, 0.6);
+            color: #fff;
+        }
+        section { padding: 120px 20px 40px; text-align: center; }
+        section h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+        section p {
+            max-width: 700px;
+            margin: 0 auto 40px auto;
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #06081a;
+            color: #ccc;
+            margin-top: 60px;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        .card {
+            background: rgba(26, 30, 80, 0.5);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .card h2 {
+            font-size: 1.5rem;
+            color: var(--accent-2);
+            margin-bottom: 20px;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px; /* Give a fixed height for consistency */
+        }
+        .data-table-container {
+            margin-top: 20px;
+            max-height: 340px; /* Adjusted height */
+            overflow-y: auto;
+        }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td {
+            padding: 12px 15px; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .data-table th {
+            background-color: rgba(221, 94, 10, 0.2);
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        .summary-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .summary-card {
+            background: rgba(26, 30, 80, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+            min-width: 200px;
+            flex-grow: 1;
+            max-width: 250px;
+        }
+        .summary-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .summary-card .label { font-size: 1rem; color: #ccc; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="site-logo">LEO Space Tourism</a>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="mission.html">Missions</a></li>
+            <li><a href="technology.html">Technology</a></li>
+            <li><a href="data.html">Data</a></li>
+            <li><a href="experince.html" class="active">Debris Details</a></li>
+            <li><a href="weather.html">Find Weather</a></li>
+        </ul>
+    </nav>
+
+    <section id="debris-details">
+        <h1>Debris Data Analysis</h1>
+        <p>An in-depth look at the objects tracked in Low Earth Orbit, based on the latest available data.</p>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div id="latest-year" class="value">...</div>
+                <div class="label">Latest Data Year</div>
+            </div>
+            <div class="summary-card">
+                <div id="total-objects" class="value">...</div>
+                <div class="label">Total Objects (Latest)</div>
+            </div>
+            <div class="summary-card">
+                <div id="debris-percentage" class="value">...%</div>
+                <div class="label">Debris Percentage</div>
+            </div>
+        </div>
+
+        <div class="data-grid">
+            <div class="card">
+                <h2>LEO Object Composition (Latest Year)</h2>
+                <div class="chart-container">
+                    <canvas id="compositionChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Raw Data Log</h2>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Entity</th><th>Year</th><th>Count</th></tr>
+                        </thead>
+                        <tbody id="dataTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW SECTION for the historical line chart -->
+        <div class="card" style="max-width: 1200px; margin: 40px auto 0;">
+             <h2>Historical Trend of Tracked Objects</h2>
+             <div class="chart-container">
+                <canvas id="historicalTrendChart"></canvas>
+             </div>
+        </div>
+    </section>
+
+    <footer>&copy; 2025 LEO Space Tourism. All Rights Reserved.</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAndDisplayAllData();
+        });
+
+        async function loadAndDisplayAllData() {
+            try {
+                const response = await fetch('assets/leo1.csv');
+                if (!response.ok) throw new Error('Network response was not ok.');
+                const csvData = await response.text();
+
+                const lines = csvData.split('\n').slice(1);
+                const tableBody = document.getElementById('dataTableBody');
+                let latestYear = 0;
+                const dataByYear = {};
+                const dataByEntity = {};
+                const allYears = new Set();
+
+                // Process all data in one go
+                lines.forEach(line => {
+                    const columns = line.split(',');
+                    const entity = columns[0].trim();
+                    const year = parseInt(columns[2]);
+                    const count = parseInt(columns[3]);
+
+                    if (entity && !isNaN(year) && !isNaN(count)) {
+                        // For the table
+                        tableBody.innerHTML += `<tr><td>${entity}</td><td>${year}</td><td>${count}</td></tr>`;
+                        
+                        // For the summary cards and doughnut chart
+                        if (year > latestYear) latestYear = year;
+                        if (!dataByYear[year]) dataByYear[year] = [];
+                        dataByYear[year].push({ entity, count });
+                        
+                        // For the historical line chart
+                        allYears.add(year);
+                        if (!dataByEntity[entity]) dataByEntity[entity] = {};
+                        dataByEntity[entity][year] = count;
+                    }
+                });
+                
+                // --- 1. Update Summary Cards ---
+                const latestYearData = dataByYear[latestYear];
+                let totalObjects = latestYearData.reduce((sum, item) => sum + item.count, 0);
+                let debrisObjects = latestYearData.find(item => item.entity === 'Debris')?.count || 0;
+                
+                document.getElementById('latest-year').textContent = latestYear;
+                document.getElementById('total-objects').textContent = totalObjects.toLocaleString();
+                document.getElementById('debris-percentage').textContent = ((debrisObjects / totalObjects) * 100).toFixed(1) + '%';
+                
+                // --- 2. Create Doughnut Chart ---
+                createCompositionChart(latestYearData);
+                
+                // --- 3. Create Historical Line Chart ---
+                createHistoricalChart(dataByEntity, allYears);
+
+            } catch (error) {
+                console.error("Failed to load or process debris data:", error);
+                document.querySelector('#debris-details h1').textContent = "Error Loading Data";
+            }
+        }
+
+        function createCompositionChart(latestYearData) {
+            const ctx = document.getElementById('compositionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: latestYearData.map(item => item.entity),
+                    datasets: [{
+                        data: latestYearData.map(item => item.count),
+                        backgroundColor: ['rgba(255, 99, 132, 0.7)', 'rgba(54, 162, 235, 0.7)', 'rgba(255, 206, 86, 0.7)', 'rgba(75, 192, 192, 0.7)'],
+                        borderColor: '#0a0c23',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { color: '#eee', font: { size: 14 } } } }
+                }
+            });
+        }
+
+        function createHistoricalChart(dataByEntity, allYears) {
+            const sortedYears = Array.from(allYears).sort();
+            const entityColors = {
+                "Debris": 'rgba(255, 99, 132, 0.8)', "Payloads": 'rgba(54, 162, 235, 0.8)',
+                "Rocket bodies": 'rgba(255, 206, 86, 0.8)', "Mission-related objects": 'rgba(75, 192, 192, 0.8)'
+            };
+            
+            const datasets = Object.keys(dataByEntity).map(entity => ({
+                label: entity,
+                data: sortedYears.map(year => dataByEntity[entity][year] || null),
+                borderColor: entityColors[entity] || '#ccc',
+                backgroundColor: (entityColors[entity] || '#ccc').replace('0.8', '0.2'),
+                fill: true, tension: 0.1
+            }));
+
+            const ctx = document.getElementById('historicalTrendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: { labels: sortedYears, datasets: datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: {
+                        y: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255, 255, 255, 0.1)' }, title: { display: true, text: 'Number of Objects', color: '#eee' } },
+                        x: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255, 255, 255, 0.1)' }, title: { display: true, text: 'Year', color: '#eee' } }
+                    },
+                    plugins: { legend: { labels: { color: '#eee', font: { size: 14 } } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

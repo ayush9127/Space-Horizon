@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEO Space Tourism | NASA Data Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        :root {
+            --bg-deep: #000;
+            --text-color: #e0e0e0;
+            --accent-color: #ff6600;
+            --accent-glow: rgba(255, 102, 0, 0.7);
+            --border-color: rgba(255, 102, 0, 0.3);
+            --card-bg: rgba(10, 12, 35, 0.7);
+            --nav-bg: rgba(26, 30, 80, 0.7);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        #space-background {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: -1;
+        }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(ellipse at 80% 20%, rgba(200, 40, 40, 0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 90%, rgba(30, 80, 255, 0.2) 0%, transparent 60%);
+            z-index: -1; animation: move-glows 25s linear infinite alternate;
+        }
+        @keyframes move-glows { from { transform: translate(-3%, -3%) scale(1); } to { transform: translate(3%, 3%) scale(1.2); } }
+        .stars {
+            width: 1px; height: 1px; background: transparent;
+            box-shadow: 1533px 1709px #FFF, 545px 1204px #FFF, 1492px 1735px #FFF, 1080px 183px #FFF, 1690px 424px #FFF;
+            position: absolute; top: 0; left: 0;
+            animation: animStar 50s linear infinite;
+        }
+        #stars2 { top: 0; animation: animStar 100s linear infinite; }
+        @keyframes animStar { from { transform: translateY(0px); } to { transform: translateY(2000px); } }
+        
+        .navbar { 
+            position: fixed; top: 20px; left: 50%; 
+            transform: translateX(-50%); background: var(--nav-bg);
+            padding: 12px 25px; border-radius: 50px; 
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.4); 
+            z-index: 100; backdrop-filter: blur(10px); 
+        }
+        .nav-links { list-style: none; display: flex; gap: 30px; margin: 0; padding: 0; }
+        .nav-links a { text-decoration: none; color: var(--text-color); font-weight: 500; font-size: 1rem; padding: 8px 15px; border-radius: 25px; transition: all 0.3s ease; }
+        .nav-links a:hover, .nav-links a.active { 
+            background: linear-gradient(90deg, var(--accent-color), #ff9900); 
+            box-shadow: 0 0 15px var(--accent-glow); color: #fff; 
+        }
+        .btn { display: inline-block; padding: 12px 20px; margin: 5px; border: none; border-radius: 25px; font-weight: 600; color: #fff; background: linear-gradient(90deg, var(--accent-color), #ff9900); box-shadow: 0 0 12px rgba(255, 165, 0, 0.4); cursor: pointer; transition: all 0.3s ease; }
+
+        section { padding: 120px 20px 60px; text-align: center; position: relative; overflow: hidden; }
+        .section-header { margin-bottom: 60px; }
+        .section-header h2 { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin-bottom: 15px; color: var(--accent-color); text-shadow: 0 0 15px var(--accent-glow); }
+        .header-line { width: 80px; height: 3px; background: linear-gradient(90deg, var(--accent-color), #ff9900); margin: 0 auto 20px; }
+        .section-header p { font-size: 1.1rem; color: rgba(255, 255, 255, 0.8); max-width: 800px; margin: 0 auto; }
+        
+        .data-container {
+            max-width: 1200px; margin: 0 auto;
+            background: var(--card-bg); padding: 40px;
+            border-radius: 16px; border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px); text-align: left;
+        }
+
+        /* APOD Section */
+        #apod-container img, #apod-container iframe { max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); }
+        #apod-title { font-family: 'Orbitron', sans-serif; font-size: 2rem; color: var(--accent-color); margin-top: 20px; }
+        #apod-explanation { margin-top: 15px; line-height: 1.8; }
+        
+        /* EPIC Earth Image Section */
+        #epic-container { text-align: center; }
+        #epic-container img {
+            max-width: 60%;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+        #epic-caption {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+        }
+        
+        /* ISS Tracker Section */
+        .iss-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: center; }
+        #iss-map { width: 100%; height: 450px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .iss-data { text-align: center; }
+        .iss-data h3 { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--accent-color); margin-bottom: 20px; }
+        .iss-data p { font-size: 1.1rem; margin: 10px 0; }
+        .iss-data span { font-weight: bold; color: white; }
+
+        /* Crew Section */
+        #crew-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; text-align: center; }
+        .crew-member { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .crew-member i { font-size: 2rem; color: var(--accent-color); margin-bottom: 10px; }
+        .crew-member h4 { margin: 0; font-size: 1.2rem; }
+        .crew-member p { margin: 5px 0 0 0; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+
+        /* NASA Image Search Section */
+        .search-bar { display: flex; gap: 15px; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        #nasa-search-input { flex-grow: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 50px; padding: 15px 20px; font-size: 1rem; color: var(--text-color); outline: none; transition: border-color 0.3s ease; }
+        #nasa-search-input:focus { border-color: var(--accent-color); }
+        #nasa-search-btn { margin: 0; }
+        #image-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .nasa-image-card { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); background-color: #000; min-height: 200px; }
+        .nasa-image-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .nasa-image-card:hover img { transform: scale(1.1); }
+        .nasa-image-caption { position: absolute; bottom: 0; left: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%); color: white; padding: 40px 20px 20px 20px; box-sizing: border-box; }
+        .nasa-image-caption h4 { margin: 0 0 5px 0; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: white; }
+        .nasa-image-caption p { margin: 0; font-size: 0.85rem; opacity: 0.8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .loader { font-size: 1.5rem; color: var(--accent-color); }
+        footer { text-align: center; padding: 20px; background: #06081a; color: #ccc; }
+        
+        @media (max-width: 900px) {
+            .navbar { display: none; }
+            .iss-grid { grid-template-columns: 1fr; }
+            #epic-container img { max-width: 80%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="space-background">
+        <div class="stars" id="stars1"></div>
+        <div class="stars" id="stars2"></div>
+    </div>
+    
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="new.html">Home</a></li>
+            <li><a href="weather.html" class="active">NASA Data</a></li>
+            <li><a href="mission.html">Missions</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- APOD Section -->
+        <section id="apod">
+            <div class="section-header">
+                <h2>Astronomy Picture of the Day</h2>
+                <div class="header-line"></div>
+                <p>Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer.</p>
+            </div>
+            <div class="data-container">
+                <div id="apod-container"><p class="loader">Fetching today's picture...</p></div>
+                <h3 id="apod-title"></h3>
+                <p id="apod-explanation"></p>
+            </div>
+        </section>
+
+        <!-- EPIC Earth Image Section -->
+        <section id="epic">
+            <div class="section-header">
+                <h2>Today's View of Earth</h2>
+                <div class="header-line"></div>
+                <p>A full-disc image of Earth captured by the Earth Polychromatic Imaging Camera (EPIC) aboard the DSCOVR spacecraft, millions of miles away.</p>
+            </div>
+            <div class="data-container" id="epic-container">
+                <p class="loader">Fetching Earth image...</p>
+            </div>
+        </section>
+
+        <!-- ISS Live Tracker Section -->
+        <section id="iss-tracker">
+            <div class="section-header">
+                <h2>Live ISS Tracker</h2>
+                <div class="header-line"></div>
+                <p>Follow the International Space Station in real-time as it orbits our planet at over 17,000 miles per hour.</p>
+            </div>
+            <div class="data-container">
+                <div class="iss-grid">
+                    <div id="iss-map"></div>
+                    <div class="iss-data">
+                        <h3>Current Location</h3>
+                        <p>Latitude: <span id="iss-lat">...</span></p>
+                        <p>Longitude: <span id="iss-lon">...</span></p>
+                        <p>Altitude: <span id="iss-alt">...</span> km</p>
+                        <p>Velocity: <span id="iss-vel">...</span> km/h</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current Crew in Orbit Section -->
+        <section id="crew">
+            <div class="section-header">
+                <h2>Current Crew in Orbit</h2>
+                <div class="header-line"></div>
+                <p>Meet the astronauts and cosmonauts currently living and working aboard the International Space Station.</p>
+            </div>
+            <div class="data-container">
+                <div id="crew-list"><p class="loader">Fetching crew information...</p></div>
+            </div>
+        </section>
+
+        <!-- NASA Image Search Section -->
+        <section id="image-search">
+            <div class="section-header">
+                <h2>NASA Image & Video Library</h2>
+                <div class="header-line"></div>
+                <p>Search the vast collection of NASA's most iconic images. Try searching for "Earth from Space", "Hubble", or "Apollo 11".</p>
+            </div>
+            <div class="data-container">
+                <div class="search-bar">
+                    <input type="text" id="nasa-search-input" placeholder="e.g., International Space Station">
+                    <button id="nasa-search-btn" class="btn">Search</button>
+                </div>
+                <div id="image-results">
+                    <p class="loader">Loading featured images...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>&copy; 2025 LEO Space Tourism. All Rights Reserved.</footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const NASA_API_KEY = 'SmRKkJedBFyKvvpVWUzdm8BlfJwsafGrk13IOsHf';
+
+            // --- 1. Fetch APOD ---
+            async function fetchAPOD() {
+                const url = `https://api.nasa.gov/planetary/apod?api_key=${NASA_API_KEY}`;
+                try {
+                    const res = await fetch(url); const data = await res.json();
+                    const container = document.getElementById('apod-container');
+                    if (data.media_type === 'image') container.innerHTML = `<img src="${data.hdurl}" alt="${data.title}">`;
+                    else if (data.media_type === 'video') container.innerHTML = `<iframe width="100%" height="500" src="${data.url}" frameborder="0" allowfullscreen></iframe>`;
+                    document.getElementById('apod-title').textContent = data.title;
+                    document.getElementById('apod-explanation').textContent = data.explanation;
+                } catch (err) { console.error("APOD Error:", err); }
+            }
+            
+            // --- 2. Fetch EPIC ---
+            async function fetchEPIC() {
+                const url = `https://api.nasa.gov/EPIC/api/natural/images?api_key=${NASA_API_KEY}`;
+                try {
+                    const res = await fetch(url); const data = await res.json();
+                    if (!data.length) return;
+                    const img = data[0]; const date = img.date.split(' ')[0].split('-');
+                    const imgUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date[0]}/${date[1]}/${date[2]}/png/${img.image}.png`;
+                    document.getElementById('epic-container').innerHTML = `<img src="${imgUrl}" alt="Earth on ${img.date}"><p id="epic-caption">Captured on: ${new Date(img.date).toLocaleDateString()}</p>`;
+                } catch (err) { console.error("EPIC Error:", err); }
+            }
+
+            // --- 3. ISS Live Tracker ---
+            let map;
+            let issIcon;
+            let issMarker;
+            function initMap() {
+                map = L.map('iss-map').setView([0, 0], 2);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                issIcon = L.icon({
+                    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+                    iconSize: [25, 41],
+                    iconAnchor: [12, 41],
+                });
+
+                issMarker = L.marker([0, 0], {icon: issIcon}).addTo(map);
+            }
+
+            async function fetchISSPosition() {
+                const url = 'https://api.wheretheiss.at/v1/satellites/25544';
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    
+                    const lat = data.latitude.toFixed(4);
+                    const lon = data.longitude.toFixed(4);
+                    
+                    document.getElementById('iss-lat').textContent = lat;
+                    document.getElementById('iss-lon').textContent = lon;
+                    document.getElementById('iss-alt').textContent = data.altitude.toFixed(2);
+                    document.getElementById('iss-vel').textContent = data.velocity.toFixed(2);
+                    
+                    const newLatLng = new L.LatLng(lat, lon);
+                    issMarker.setLatLng(newLatLng);
+                    map.panTo(newLatLng);
+
+                } catch(err) { console.error("ISS Position Error:", err); }
+            }
+
+            // --- 4. Fetch Current Crew in Orbit ---
+            async function fetchCrew() {
+                const url = 'http://api.open-notify.org/astros.json';
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    const crewList = document.getElementById('crew-list');
+                    crewList.innerHTML = '';
+                    
+                    data.people.forEach(person => {
+                        if (person.craft === "ISS") {
+                            const crewCard = document.createElement('div');
+                            crewCard.className = 'crew-member';
+                            crewCard.innerHTML = `
+                                <i class="fas fa-user-astronaut"></i>
+                                <h4>${person.name}</h4>
+                                <p>In Orbit</p>
+                            `;
+                            crewList.appendChild(crewCard);
+                        }
+                    });
+
+                } catch (err) { console.error("Crew Fetch Error:", err); }
+            }
+            
+            // --- 5. Fetch NASA Image Library ---
+            async function fetchNasaImages(query) {
+                const resultsContainer = document.getElementById('image-results');
+                resultsContainer.innerHTML = `<p class="loader">Searching for "${query}"...</p>`;
+                const url = `https://images-api.nasa.gov/search?q=${encodeURIComponent(query)}&media_type=image`;
+                try {
+                    const res = await fetch(url); const data = await res.json();
+                    resultsContainer.innerHTML = '';
+                    const items = data.collection.items.slice(0, 9);
+                    if (!items.length) { resultsContainer.innerHTML = `<p>No images found for "${query}".</p>`; return; }
+                    items.forEach(item => {
+                        const card = document.createElement('div'); card.className = 'nasa-image-card';
+                        card.innerHTML = `<img src="${item.links[0].href}" alt="${item.data[0].title}" loading="lazy"><div class="nasa-image-caption"><h4>${item.data[0].title}</h4><p>${item.data[0].description}</p></div>`;
+                        resultsContainer.appendChild(card);
+                    });
+                } catch (err) { console.error("NASA Image Search Error:", err); }
+            }
+
+            // --- Event Listeners & Initial Calls ---
+            const searchBtn = document.getElementById('nasa-search-btn');
+            const searchInput = document.getElementById('nasa-search-input');
+            searchBtn.addEventListener('click', () => { if (searchInput.value) fetchNasaImages(searchInput.value); });
+            searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter' && searchInput.value) fetchNasaImages(searchInput.value); });
+
+            fetchAPOD();
+            fetchEPIC();
+            initMap();
+            fetchISSPosition();
+            setInterval(fetchISSPosition, 5000); // Update ISS position every 5 seconds
+            fetchCrew();
+            fetchNasaImages('Earth from space'); // Initial search
+        });
+    </script>
+</body>
+</html>
+
